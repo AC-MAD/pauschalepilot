@@ -16,9 +16,9 @@
   var MSG = {
     ok: function (s) { return 'Alles im grünen Bereich: noch ' + L.formatEuro(s.remaining) + ' frei.'; },
     warn80: function (s) { return 'Achtung: ' + String(s.pct).replace('.', ',') + ' % des Freibetrags erreicht. Noch ' + L.formatEuro(s.remaining) + ' frei.'; },
-    warn95: function (s) { return 'Fast ausgeschöpft: nur noch ' + L.formatEuro(s.remaining) + ' frei. Sprich ggf. mit deinem Verein über die weitere Abrechnung.'; },
-    reached: function () { return 'Freibetrag genau ausgeschöpft. Jede weitere Einnahme liegt über dem Freibetrag.'; },
-    over: function (s) { return 'Freibetrag um ' + L.formatEuro(s.excess) + ' überschritten. Der übersteigende Betrag ist grundsätzlich steuerpflichtig und ggf. sozialversicherungsrelevant – keine Steuerberatung, bitte im Einzelfall prüfen lassen.'; }
+    warn95: function (s) { return 'Fast ausgeschöpft: rechnerisch nur noch ' + L.formatEuro(s.remaining) + ' frei.'; },
+    reached: function () { return 'Eingestellter Betrag genau erreicht. Weitere Einnahmen dieser Kategorie liegen rechnerisch darüber.'; },
+    over: function (s) { return 'Eingestellter Betrag rechnerisch um ' + L.formatEuro(s.excess) + ' überschritten. Wie das steuerlich zu behandeln ist, hängt vom Einzelfall ab – keine Steuerberatung; bitte selbst oder bei einer befugten Stelle klären.'; }
   };
   function setBar(el, info) {
     el.className = 'bar' + (el.classList.contains('small') ? ' small' : '') + ' ' + info.level;

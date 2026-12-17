@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
 <title>PauschalePilot – App</title>
 <meta name="description" content="PauschalePilot: Einnahmen als Übungsleiter:in erfassen und die Übungsleiterpauschale im Blick behalten.">
 <link rel="stylesheet" href="assets/base.css">
@@ -29,7 +30,7 @@
   <nav class="main" aria-label="Hauptnavigation"><ul>
     <li><a href="index.html">Start</a></li>
     <li><a href="app.html" aria-current="page">App</a></li>
-    <li><a href="checkout.html">Tarife</a></li>
+    <li><a href="checkout.html">Tarife (Demo)</a></li>
   </ul></nav>
   <span class="plan-pill" id="plan-pill">Plan: Free</span>
 </div></header>
@@ -57,7 +58,7 @@
           <div class="field"><label for="set-ul">Übungsleiter-Freibetrag (€ / Jahr)</label><input id="set-ul" inputmode="decimal"></div>
           <div class="field"><label for="set-eh">Ehrenamts-Freibetrag (€ / Jahr)</label><input id="set-eh" inputmode="decimal"></div>
         </div>
-        <p class="muted" style="font-size:.86rem;margin-top:0">Voreinstellung: 3.300 € (§ 3 Nr. 26 EStG) und 960 € (§ 3 Nr. 26a EStG). Prüfe die für dein Jahr gültigen Beträge selbst. Keine Steuerberatung.</p>
+        <p class="muted" style="font-size:.86rem;margin-top:0">Voreinstellung: 3.300 € (§ 3 Nr. 26 EStG) und 960 € (§ 3 Nr. 26a EStG). Voreinstellung ohne Gewähr – prüfe die für dein Jahr gültigen Beträge selbst. Keine Steuerberatung.</p>
         <button class="btn small" type="submit">Speichern</button>
       </form>
     </details>
@@ -78,7 +79,7 @@
     <div id="eh-alert"></div>
     <h3 style="font-size:1rem;margin:1.2rem 0 .4rem">Prognose</h3>
     <p id="forecast" style="margin:0"></p>
-    <p class="muted" style="font-size:.85rem;margin-top:.8rem">Nur Rechenhilfe, keine Steuer- oder Rechtsberatung (§ 2 StBerG). Ob und wie Einnahmen über dem Freibetrag steuer- oder sozialversicherungspflichtig sind, hängt vom Einzelfall ab – im Zweifel Steuerberatung oder Lohnsteuerhilfeverein fragen.</p>
+    <p class="muted" style="font-size:.85rem;margin-top:.8rem">PauschalePilot ist ein reines Rechen- und Organisationswerkzeug für deine eigenen Aufzeichnungen. Es leistet keine Hilfe in Steuersachen (§§ 2, 3 StBerG), keine Steuer- oder Rechtsberatung und berechnet keine Steuerschuld. Ob und wie Einnahmen steuerlich zu behandeln sind, klärst du bitte selbst oder mit einer dazu befugten Stelle (z. B. Steuerberatung oder Lohnsteuerhilfeverein im Rahmen seiner Befugnis).</p>
   </section>
 
   <div class="app-grid">
@@ -99,7 +100,7 @@
         <div class="field"><label for="e-hours">Stunden (optional)</label><input id="e-hours" inputmode="decimal" placeholder="z. B. 8"></div>
         <div class="field"><label for="e-rate">Satz €/h (optional)</label><input id="e-rate" inputmode="decimal" placeholder="z. B. 15"></div>
       </div>
-      <p class="muted" style="font-size:.85rem;margin-top:-.4rem">Stunden × Satz füllt den Betrag automatisch.</p>
+      <p class="muted" style="font-size:.85rem;margin-top:-.4rem">Stunden × Satz füllt den Betrag automatisch. Die Kategorie wählst du selbst; das Tool prüft nicht, ob eine Tätigkeit begünstigt ist.</p>
       <div class="field"><label for="e-note">Notiz (optional)</label><input id="e-note" maxlength="140" placeholder="z. B. Abrechnung Oktober"></div>
       <p id="e-error" class="neg" role="alert" style="min-height:1.2em;margin:.2rem 0"></p>
       <button class="btn" type="submit" id="e-submit">Speichern</button>
@@ -124,7 +125,7 @@
 
   <div class="print-only" style="margin-top:2rem">
     <p>Ort, Datum: ______________________ &nbsp; Unterschrift: ______________________</p>
-    <p class="muted" style="font-size:.8rem">Erstellt mit PauschalePilot. Eigene Aufstellung ohne Gewähr, keine Steuerberatung. Bitte mit den Bescheinigungen der Vereine abgleichen.</p>
+    <p class="muted" style="font-size:.8rem">Erstellt mit PauschalePilot (Prototyp). Eigene Aufstellung ohne Gewähr, keine Steuerberatung und keine Hilfe in Steuersachen. Bitte mit den Bescheinigungen der Vereine abgleichen.</p>
   </div>
 
   <section class="panel no-print" aria-labelledby="h-data">
@@ -141,7 +142,7 @@
 
 <footer class="site"><div class="wrap">
   <span>© 2026 PauschalePilot · Alle Rechte vorbehalten · Keine Steuerberatung</span>
-  <span><a href="index.html#faq">FAQ</a> · Impressum: [PLATZHALTER]</span>
+  <span><a href="index.html#faq">FAQ</a> · <a href="impressum.html">Impressum (Entwurf)</a> · <a href="datenschutz.html">Datenschutz (Entwurf)</a></span>
 </div></footer>
 <div id="toast" class="toast" role="status" hidden></div>
 <script src="logic.js"></script>

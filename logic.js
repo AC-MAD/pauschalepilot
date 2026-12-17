@@ -107,7 +107,7 @@
     rows.push(['Summe Übungsleiter', '', '', plain(s.ul.total), 'Freibetrag ' + plain(s.ul.cap) + ' / Rest ' + plain(s.ul.remaining) + (s.ul.excess ? ' / darüber ' + plain(s.ul.excess) : '')]);
     rows.push(['Summe Ehrenamt', '', '', plain(s.eh.total), 'Freibetrag ' + plain(s.eh.cap) + ' / Rest ' + plain(s.eh.remaining) + (s.eh.excess ? ' / darüber ' + plain(s.eh.excess) : '')]);
     rows.push(['Summe Sonstige', '', '', plain(s.other), '']);
-    rows.push(['Gesamt', '', '', plain(s.total), 'Keine Steuerberatung – Angaben ohne Gewähr']);
+    rows.push(['Gesamt', '', '', plain(s.total), 'Eigene Aufstellung – keine Steuerberatung, ohne Gewähr']);
     return rows.map(function (r) { return r.map(cell).join(';'); }).join('\r\n');
   }
 
