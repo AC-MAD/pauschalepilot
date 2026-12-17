@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PauschalePilot – App</title>
+<meta name="description" content="PauschalePilot: Einnahmen als Übungsleiter:in erfassen und die Übungsleiterpauschale im Blick behalten.">
+<link rel="stylesheet" href="assets/base.css">
+<style>
+:root{--accent:#b45309;--accent-soft:#fdf1e3}
+.bar{height:22px;border-radius:999px;background:var(--line);overflow:hidden;position:relative}
+.bar>span{display:block;height:100%;background:var(--ok);transition:width .3s}
+.bar.warn80>span{background:#d97706}.bar.warn95>span,.bar.reached>span{background:#c2410c}.bar.over>span{background:var(--danger)}
+.bar.small{height:12px}
+.kpis{display:grid;gap:.8rem;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin:1rem 0}
+.kpi{background:var(--bg);border-radius:12px;padding:.8rem}
+.kpi .v{font-size:1.4rem;font-weight:800;font-variant-numeric:tabular-nums}
+.kpi .l{font-size:.85rem;color:var(--muted)}
+.alert{border-radius:10px;padding:.75rem 1rem;font-weight:600;margin:.6rem 0}
+.alert.ok{background:#e8f6ee;color:#05603a}.alert.warn80{background:#fff4e0;color:#7a4500}.alert.warn95,.alert.reached{background:#ffe9d6;color:#7c2d12}.alert.over{background:#fdeceb;color:#7a1a12}
+.print-only{display:none}
+@media print{.print-only{display:block}.app-grid{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Zum Inhalt springen</a>
+<header class="site"><div class="wrap">
+  <a class="brand" href="index.html"><span class="logo" aria-hidden="true">PP</span>PauschalePilot</a>
+  <nav class="main" aria-label="Hauptnavigation"><ul>
+    <li><a href="index.html">Start</a></li>
+    <li><a href="app.html" aria-current="page">App</a></li>
+    <li><a href="checkout.html">Tarife</a></li>
+  </ul></nav>
+  <span class="plan-pill" id="plan-pill">Plan: Free</span>
+</div></header>
+
+<main id="main" class="app-main"><div class="wrap">
+  <div class="print-only">
+    <h1 id="print-title" style="margin:0">Jahresübersicht</h1>
+    <p id="print-sub" class="muted"></p>
+  </div>
+  <h1 class="sr-only">PauschalePilot App</h1>
+
+  <div class="panel no-print">
+    <div class="row" style="align-items:end">
+      <div class="field" style="flex:0 1 160px"><label for="year">Jahr</label><select id="year"></select></div>
+      <div class="field" style="flex:1 1 auto;display:flex;gap:.5rem;flex-wrap:wrap">
+        <button class="btn secondary" type="button" id="btn-csv">CSV exportieren</button>
+        <button class="btn secondary" type="button" id="btn-print">Drucken / PDF</button>
+      </div>
+    </div>
+    <details style="margin:0;box-shadow:none">
+      <summary>Einstellungen (Name, Freibeträge)</summary>
+      <form id="settings-form" style="margin-top:.8rem">
+        <div class="row">
+          <div class="field"><label for="set-name">Dein Name (für Ausdruck)</label><input id="set-name" maxlength="60" autocomplete="name"></div>
+          <div class="field"><label for="set-ul">Übungsleiter-Freibetrag (€ / Jahr)</label><input id="set-ul" inputmode="decimal"></div>
+          <div class="field"><label for="set-eh">Ehrenamts-Freibetrag (€ / Jahr)</label><input id="set-eh" inputmode="decimal"></div>
+        </div>
+        <p class="muted" style="font-size:.86rem;margin-top:0">Voreinstellung: 3.300 € (§ 3 Nr. 26 EStG) und 960 € (§ 3 Nr. 26a EStG). Prüfe die für dein Jahr gültigen Beträge selbst. Keine Steuerberatung.</p>
+        <button class="btn small" type="submit">Speichern</button>
+      </form>
+    </details>
+  </div>
+
+  <section class="panel" aria-labelledby="h-status">
+    <h2 id="h-status">Übungsleiterpauschale <span id="status-year"></span></h2>
+    <div id="ul-bar" class="bar" role="progressbar" aria-labelledby="h-status" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span></span></div>
+    <div class="kpis">
+      <div class="kpi"><div class="v" id="k-ul">–</div><div class="l">Übungsleiter-Einnahmen</div></div>
+      <div class="kpi"><div class="v" id="k-rest">–</div><div class="l">Noch frei</div></div>
+      <div class="kpi"><div class="v" id="k-pct">–</div><div class="l">vom Freibetrag</div></div>
+      <div class="kpi"><div class="v" id="k-total">–</div><div class="l">Alle Einnahmen</div></div>
+    </div>
+    <div id="ul-alert" role="status" aria-live="polite"></div>
+    <h3 style="font-size:1rem;margin:1.2rem 0 .4rem">Ehrenamtspauschale: <span id="eh-text"></span></h3>
+    <div id="eh-bar" class="bar small" role="progressbar" aria-label="Ausschöpfung Ehrenamtspauschale" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span></span></div>
+    <div id="eh-alert"></div>
+    <h3 style="font-size:1rem;margin:1.2rem 0 .4rem">Prognose</h3>
+    <p id="forecast" style="margin:0"></p>
+    <p class="muted" style="font-size:.85rem;margin-top:.8rem">Nur Rechenhilfe, keine Steuer- oder Rechtsberatung (§ 2 StBerG). Ob und wie Einnahmen über dem Freibetrag steuer- oder sozialversicherungspflichtig sind, hängt vom Einzelfall ab – im Zweifel Steuerberatung oder Lohnsteuerhilfeverein fragen.</p>
+  </section>
+
+  <div class="app-grid">
+    <form class="panel no-print" id="entry-form" novalidate aria-labelledby="h-form">
+      <h2 id="h-form">Einnahme erfassen</h2>
+      <input type="hidden" id="e-id">
+      <div class="row">
+        <div class="field"><label for="e-date">Datum (Zahlungseingang)</label><input id="e-date" type="date"></div>
+        <div class="field"><label for="e-cat">Kategorie</label><select id="e-cat">
+          <option value="uebungsleiter">Übungsleiter (§ 3 Nr. 26)</option>
+          <option value="ehrenamt">Ehrenamt (§ 3 Nr. 26a)</option>
+          <option value="sonstige">Sonstige</option>
+        </select></div>
+      </div>
+      <div class="field"><label for="e-payer">Zahler / Verein</label><input id="e-payer" list="payers" maxlength="80" placeholder="z. B. Schwimmverein Musterstadt"><datalist id="payers"></datalist></div>
+      <div class="row">
+        <div class="field"><label for="e-amount">Betrag (€)</label><input id="e-amount" inputmode="decimal" placeholder="0,00"></div>
+        <div class="field"><label for="e-hours">Stunden (optional)</label><input id="e-hours" inputmode="decimal" placeholder="z. B. 8"></div>
+        <div class="field"><label for="e-rate">Satz €/h (optional)</label><input id="e-rate" inputmode="decimal" placeholder="z. B. 15"></div>
+      </div>
+      <p class="muted" style="font-size:.85rem;margin-top:-.4rem">Stunden × Satz füllt den Betrag automatisch.</p>
+      <div class="field"><label for="e-note">Notiz (optional)</label><input id="e-note" maxlength="140" placeholder="z. B. Abrechnung Oktober"></div>
+      <p id="e-error" class="neg" role="alert" style="min-height:1.2em;margin:.2rem 0"></p>
+      <button class="btn" type="submit" id="e-submit">Speichern</button>
+      <button class="btn ghost" type="button" id="e-cancel" hidden>Abbrechen</button>
+    </form>
+
+    <section class="panel" aria-labelledby="h-payer">
+      <h2 id="h-payer">Nach Zahler / Verein</h2>
+      <div id="payer-table" class="table-scroll"></div>
+    </section>
+  </div>
+
+  <section class="panel" aria-labelledby="h-month">
+    <h2 id="h-month">Monatsübersicht</h2>
+    <div id="month-table" class="table-scroll"></div>
+  </section>
+
+  <section class="panel" aria-labelledby="h-entries">
+    <h2 id="h-entries">Einträge</h2>
+    <div id="entry-table" class="table-scroll"></div>
+  </section>
+
+  <div class="print-only" style="margin-top:2rem">
+    <p>Ort, Datum: ______________________ &nbsp; Unterschrift: ______________________</p>
+    <p class="muted" style="font-size:.8rem">Erstellt mit PauschalePilot. Eigene Aufstellung ohne Gewähr, keine Steuerberatung. Bitte mit den Bescheinigungen der Vereine abgleichen.</p>
+  </div>
+
+  <section class="panel no-print" aria-labelledby="h-data">
+    <h2 id="h-data">Daten</h2>
+    <p class="muted">Alles bleibt lokal in deinem Browser (localStorage). Sichere regelmäßig ein Backup.</p>
+    <div class="row">
+      <button class="btn secondary" type="button" id="btn-json">Backup (JSON)</button>
+      <label class="btn secondary" for="import-json" style="margin:0">Backup laden<input id="import-json" type="file" accept=".json,application/json" class="sr-only"></label>
+      <button class="btn secondary" type="button" id="btn-demo">Fiktive Beispieldaten</button>
+      <button class="btn danger" type="button" id="btn-clear">Alles löschen</button>
+    </div>
+  </section>
+</div></main>
+
+<footer class="site"><div class="wrap">
+  <span>© 2026 PauschalePilot · Alle Rechte vorbehalten · Keine Steuerberatung</span>
+  <span><a href="index.html#faq">FAQ</a> · Impressum: [PLATZHALTER]</span>
+</div></footer>
+<div id="toast" class="toast" role="status" hidden></div>
+<script src="logic.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
